@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Doğalgaz">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🔥%3C/text%3E%3C/svg%3E">
-<title>Doğalgaz Kademe Takip · İzmir</title>
+<title>Doğalgaz Kademe Takip · 81 il</title>
 <style>
   :root{
     --bg:#f4f1ea; --card:#fffdf8; --ink:#1f2328; --muted:#6b6f76; --line:#e3ddd0;
@@ -98,6 +98,11 @@
     table{font-size:13px}
     th,td{padding:6px 5px}
   }
+  .ilsel{width:auto;font-weight:600;padding:7px 10px;border-radius:9px;background:#fff7ed;border-color:#ffd8a8}
+  .overlay{position:fixed;inset:0;background:rgba(31,35,40,.45);display:grid;place-items:center;z-index:50;padding:16px}
+  .overlay .box{background:var(--card);border-radius:16px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .overlay h3{margin:0 0 6px;font-size:19px}
+  @media (max-width:600px){ .ilsel{order:5;flex:1 1 100%} }
 </style>
 </head>
 <body>
@@ -105,8 +110,9 @@
   <div class="logo">🔥</div>
   <div>
     <h1>Doğalgaz Kademe Takip</h1>
-    <div class="sub">İzmir · BOTAŞ kademeli tarife · endeks girerek aylık limitten düş</div>
+    <div class="sub">BOTAŞ kademeli tarife · endeks girerek aylık limitten düş</div>
   </div>
+  <select id="ilSel" class="ilsel" title="İlini seç" aria-label="İl"></select>
   <div class="spacer"></div>
   <button class="ghost" id="btnExport" title="Verileri dosyaya yedekle">⬇ Yedekle</button>
   <button class="ghost" id="btnImport" title="Yedek dosyasını geri yükle">⬆ Geri yükle</button>
@@ -167,7 +173,7 @@
       </div>
       <button class="primary" type="submit">Ekle</button>
     </form>
-    <label class="chk"><input type="checkbox" id="inOkuma"> Bu, İzmirgaz'ın sayaç okuması (yeni fatura dönemi buradan başlar)</label>
+    <label class="chk"><input type="checkbox" id="inOkuma"> Bu, dağıtım şirketinin sayaç okuması (yeni fatura dönemi buradan başlar)</label>
     <div class="msg" id="entryMsg"></div>
     <div class="note">Sayaçtaki m³ değerini (virgülden sonraki kırmızı haneler dahil) yaz. Okuma görevlisi geldiğinde faturadaki "son endeks"i okuma tarihiyle gir ve kutuyu işaretle. Sonraki dönem otomatik olarak o endeksten başlar.</div>
 
@@ -190,7 +196,7 @@
   <!-- Ayarlar -->
   <section class="card full">
     <details id="settingsBox">
-      <summary>Ayarlar: dönem tipi, İzmir limitleri, birim fiyatlar</summary>
+      <summary>Ayarlar: dönem tipi, <span class="ilName">İzmir</span> limitleri, birim fiyatlar</summary>
       <div class="row">
         <div>
           <label for="mode">Takip dönemi</label>
@@ -203,15 +209,15 @@
       </div>
       <div class="note" style="margin-bottom:14px">Fatura dönemi iki aya yayılırsa BOTAŞ kademeyi her ay için ayrı değerlendiriyor. Her ayın limit payı, o ayın günlük limitinin (aylık limit ÷ ayın gün sayısı, 2 haneye yuvarlanmış) dönemde o aya düşen gün sayısıyla çarpılmasıyla bulunur. Uygulama her ay payını ayrı ayrı gösterir.</div>
 
-      <label>İzmir aylık Kademe-1 limitleri (Sm³) · BOTAŞ</label>
+      <label><span class="ilName">İzmir</span> aylık Kademe-1 limitleri (Sm³) · BOTAŞ <span id="customTag" class="badge" style="display:none">Elle değiştirildi</span></label>
       <div class="limits" id="limitsGrid"></div>
-      <div class="note" style="margin:8px 0 14px">Varsayılanlar BOTAŞ'ın 2026 İzmir takvimi (kasım ve aralık, 30 Ekim 2026 güncellemesiyle). 2027 için yeni limit açıklanmadıkça aynı takvim kullanılır. BOTAŞ güncellerse buradan değiştir.</div>
+      <div class="note" style="margin:8px 0 14px">81 ilin değerleri BOTAŞ'ın resmi 2026 tablolarından alındı (ocak–ekim: 4 Nisan 2026 tablosu; kasım–aralık: 30 Ekim 2026 güncellemesi). 2027 için yeni limit açıklanmadıkça aynı takvim kullanılır. BOTAŞ bazı ilçelere (ör. Mersin Gülnar ve Mut, Antalya Korkuteli ve Elmalı) il merkezinden farklı limit uyguluyor; böyle bir ilçedeysen ya da BOTAŞ güncellerse değerleri buradan değiştir.</div>
 
       <div class="row">
         <div><label for="p1">Kademe-1 fatura birim fiyatı (TL/m³, vergiler dahil)</label><input type="number" step="0.01" id="p1"></div>
         <div><label for="p2">Kademe-2 fatura birim fiyatı (TL/m³, vergiler dahil)</label><input type="number" step="0.01" id="p2"></div>
       </div>
-      <div class="note">Varsayılan fiyatlar İzmir için basında yer alan yaklaşık değerlerdir (ÖTV, KDV, sistem kullanım bedeli dahil). Faturandaki birim fiyatla güncellersen tahmin daha doğru olur.</div>
+      <div class="note">Varsayılan fiyatlar İzmir için basında yer alan yaklaşık değerlerdir (ÖTV, KDV, sistem kullanım bedeli dahil). Dağıtım bedeli il ile değiştiği için faturandaki birim fiyatları yazarsan tahmin daha doğru olur.</div>
       <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
         <button class="primary" id="saveSettings">Ayarları kaydet</button>
         <button id="resetLimits">Limitleri varsayılana döndür</button>
@@ -226,7 +232,9 @@
 (function(){
   const KEY = "dogalgaz-kademe-izmir-v1";
   const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-  const DEFAULT_LIMITS = [276.68,308.75,257.97,157.90,66.10,26.81,19.09,17.71,18.92,25.11,67.97,196.23];
+  // BOTAŞ resmi tabloları: ocak–ekim 4 Nisan 2026, kasım–aralık 30 Ekim 2026 güncellemesi (Sm³)
+  const ILLER = {"Adana":[263.74,289.96,222.81,147.7,36.58,22.4,8.91,24.54,17.03,19.51,36.02,155.93],"Adıyaman":[325.54,274.42,319.66,169.09,100.59,28.91,16.12,24.12,19.9,21.89,148.26,307.74],"Afyonkarahisar":[303.5,328.6,288.8,251.13,116.32,50.42,15.28,31.08,20.65,37.45,283.85,421.66],"Ağrı":[411.97,428.28,361.76,288.52,129.19,68.13,25.29,46.17,32.2,46.9,435.72,607.6],"Aksaray":[268.33,288.65,278.15,154.28,92.14,33.44,24.97,21.63,22.14,27.98,265.79,411.69],"Amasya":[303.14,325.85,267.21,215.93,104.88,44.78,19.2,39.88,27.3,39.2,252.21,366.63],"Ankara":[344.73,326.8,302.09,180.69,109.01,46.2,35.19,31.03,40.69,76.86,283.78,420.0],"Antalya":[221.24,230.02,220.43,124.95,55.37,21.61,16.33,14.09,14.93,16.94,41.86,157.94],"Ardahan":[390.39,404.02,359.49,308.72,175.07,108.24,46.97,36.07,35.23,65.26,520.45,732.29],"Artvin":[279.62,283.38,319.71,195.2,127.37,60.62,22.73,17.89,18.92,35.4,243.22,385.61],"Aydın":[273.05,296.22,268.08,160.65,66.24,20.84,16.54,14.54,15.23,16.75,86.42,206.5],"Balıkesir":[264.22,305.38,257.65,211.21,90.7,35.14,12.62,26.64,17.83,24.97,193.1,313.16],"Bartın":[272.09,285.93,318.85,191.59,144.22,50.35,25.36,21.16,22.51,44.36,216.51,318.06],"Batman":[332.9,343.12,256.76,177.17,60.53,38.06,17.69,38.01,27.46,32.32,232.33,402.94],"Bayburt":[345.85,358.82,313.41,274.33,128.47,71.1,24.8,46.87,31.92,50.75,428.05,600.08],"Bilecik":[292.39,323.16,277.24,217.75,124.48,48.34,17.75,37.52,27.02,47.16,232.12,356.39],"Bingöl":[303.01,308.89,274.91,228.52,94.5,43.87,19.06,21.61,19.44,24.03,306.08,462.79],"Bitlis":[367.22,355.81,326.95,297.94,161.86,77.44,38.33,34.53,34.28,40.44,413.32,588.61],"Bolu":[304.85,328.37,287.65,259.23,133.49,64.96,21.86,38.76,26.78,57.02,318.92,420.7],"Burdur":[296.73,318.34,267.02,236.6,109.67,39.74,20.63,17.22,16.84,25.13,228.1,368.81],"Bursa":[273.84,287.54,256.13,177.5,92.75,38.66,27.18,25.6,25.55,41.81,183.3,281.66],"Çanakkale":[256.76,295.16,249.67,210.89,93.52,33.78,11.92,26.58,19.15,25.59,108.47,223.39],"Çankırı":[295.44,311.27,271.5,237.18,125.14,48.41,32.95,25.66,24.26,32.95,317.63,436.63],"Çorum":[280.93,300.49,261.7,227.76,115.64,51.15,33.83,29.23,27.79,33.44,312.13,437.06],"Denizli":[310.77,307.46,316.4,185.61,93.94,31.05,21.21,18.88,19.95,25.48,128.03,260.93],"Diyarbakır":[396.53,399.53,303.05,207.76,61.25,42.23,28.6,27.63,27.74,31.69,239.16,415.54],"Düzce":[285.93,321.32,282.31,232.89,139.16,52.59,17.43,35.47,23.56,48.48,213.43,301.53],"Edirne":[291.88,278.88,316.0,181.53,100.43,36.17,19.81,16.8,17.61,41.9,195.06,334.43],"Elazığ":[372.94,376.53,305.76,247.49,73.66,35.3,13.18,34.84,21.82,26.71,283.57,439.69],"Erzincan":[326.06,328.83,291.95,185.29,106.16,45.87,29.52,25.32,25.74,36.21,350.56,509.43],"Erzurum":[420.4,410.06,358.73,262.97,154.02,63.3,40.65,33.57,34.42,62.83,507.05,696.94],"Eskişehir":[290.29,299.15,247.47,215.51,113.02,40.67,22.96,21.23,21.32,46.74,284.83,413.0],"Gaziantep":[322.46,382.62,408.17,201.02,63.4,32.41,22.19,20.9,21.14,28.32,193.69,346.68],"Giresun":[247.1,278.11,265.34,225.21,134.8,53.85,17.57,31.47,20.84,36.02,108.85,204.58],"Gümüşhane":[332.26,354.22,312.1,268.05,132.07,67.83,19.32,37.59,25.08,43.68,344.05,486.68],"Hakkari":[427.61,429.59,487.55,292.32,192.99,73.43,33.18,27.07,27.81,45.19,351.82,527.1],"Hatay":[288.0,312.11,242.85,158.99,34.55,18.01,8.3,20.18,13.9,14.88,82.6,234.41],"Iğdır":[391.84,407.44,322.79,214.48,73.8,39.74,25.99,23.31,22.24,29.37,330.37,502.08],"Isparta":[321.02,352.12,298.64,269.15,128.59,48.3,23.56,18.78,18.41,29.65,221.62,358.66],"İstanbul":[260.54,286.77,278.29,192.55,119.96,45.45,31.1,26.72,29.23,43.73,136.01,259.35],"İzmir":[276.68,308.75,257.97,157.9,66.1,26.81,19.09,17.71,18.92,25.11,67.97,196.23],"Kahramanmaraş":[345.77,343.25,271.58,209.84,66.38,28.19,21.6,24.45,27.11,29.52,159.22,317.71],"Karabük":[277.85,286.6,251.06,220.26,133.3,46.94,31.43,25.45,24.01,34.21,285.43,395.41],"Karaman":[275.47,298.24,300.65,178.9,101.17,36.72,22.98,20.62,21.35,29.82,264.15,406.18],"Kars":[359.89,381.99,321.3,273.26,154.6,84.89,41.28,35.84,32.03,53.39,499.66,682.06],"Kastamonu":[306.06,319.48,281.37,251.42,147.39,63.07,35.21,27.79,26.39,43.49,361.17,470.75],"Kayseri":[302.33,341.44,284.27,235.87,107.05,43.75,33.55,30.66,29.42,35.4,358.19,489.21],"Kırıkkale":[283.26,299.93,254.14,209.86,96.62,40.44,26.99,23.01,21.88,27.86,275.42,410.64],"Kırklareli":[280.18,268.85,341.29,183.89,101.62,38.31,20.39,18.6,19.02,39.88,219.35,348.86],"Kırşehir":[262.01,280.77,247.66,208.71,94.45,36.07,24.1,21.72,20.83,26.22,304.57,446.86],"Kilis":[279.83,401.12,376.99,214.39,55.14,28.19,19.2,19.23,18.95,21.53,115.47,280.44],"Kocaeli":[270.62,301.53,272.9,213.68,127.26,47.15,32.67,26.36,27.34,41.04,136.71,231.09],"Konya":[348.34,381.4,357.33,233.08,124.71,44.4,29.23,26.3,26.06,37.15,301.56,454.56],"Kütahya":[287.93,277.1,247.8,180.32,111.95,40.85,26.44,23.17,29.72,70.93,307.69,431.81],"Malatya":[397.11,405.88,319.88,251.53,81.9,40.95,17.12,46.08,29.23,35.89,276.05,435.31],"Manisa":[297.34,336.61,267.54,187.04,72.12,25.29,11.59,25.73,17.9,24.13,128.84,262.59],"Mardin":[310.5,275.8,331.08,142.28,68.32,29.61,19.5,19.92,22.44,24.54,164.22,335.91],"Mersin":[234.43,278.04,193.97,120.75,32.94,19.78,9.5,19.67,14.25,16.24,24.71,106.4],"Muğla":[345.0,342.0,370.86,213.57,129.17,35.18,19.9,15.8,18.64,24.8,189.74,318.59],"Muş":[413.32,416.03,379.86,308.91,134.96,61.88,38.06,32.22,31.68,36.3,365.82,543.9],"Nevşehir":[296.07,306.37,313.06,192.29,118.95,42.33,25.22,20.86,22.38,36.96,297.43,437.94],"Niğde":[347.66,342.02,364.58,221.13,128.01,39.94,25.73,22.87,24.5,33.37,312.17,445.73],"Ordu":[242.27,281.82,258.98,217.11,124.97,50.26,17.66,30.57,19.65,36.42,122.4,222.69],"Osmaniye":[274.3,294.7,230.28,163.05,38.55,22.26,9.7,23.96,16.15,19.13,59.92,192.06],"Rize":[263.36,288.94,270.67,237.84,127.12,59.13,17.55,34.88,24.66,34.18,141.96,255.41],"Sakarya":[263.2,285.85,289.73,198.24,133.16,56.47,25.88,22.94,30.59,38.97,158.24,251.3],"Samsun":[245.12,276.19,283.17,240.52,162.7,65.12,30.14,26.9,24.92,32.57,122.57,219.1],"Siirt":[331.5,349.44,268.14,198.15,68.58,38.01,16.15,30.21,20.67,26.71,184.45,359.63],"Sinop":[242.46,227.75,285.15,191.15,141.3,45.78,27.0,22.82,22.77,32.94,100.1,206.59],"Sivas":[311.08,333.62,283.45,230.79,109.73,53.17,22.66,44.08,30.29,43.17,373.42,510.74],"Şanlıurfa":[345.07,344.37,272.63,194.44,45.17,26.74,9.92,25.53,15.75,22.14,100.52,267.49],"Şırnak":[327.93,324.78,358.54,210.07,105.53,47.9,27.39,24.75,27.74,28.58,185.22,349.91],"Tekirdağ":[253.0,256.31,284.32,179.25,108.89,36.14,25.08,24.12,23.24,35.11,172.17,294.96],"Tokat":[296.92,318.96,266.35,215.85,96.22,43.42,18.9,39.24,26.72,36.59,269.33,391.13],"Trabzon":[260.63,287.12,267.07,237.69,140.72,57.44,17.76,35.28,23.94,34.88,120.4,214.99],"Tunceli":[347.6,348.58,326.76,202.14,89.76,33.76,17.22,14.81,18.11,21.53,306.22,459.9],"Uşak":[292.34,296.99,252.67,199.05,106.21,43.1,25.73,21.47,21.49,38.41,250.32,378.18],"Van":[381.61,400.75,352.29,271.2,134.16,60.69,23.8,45.4,33.06,45.17,360.5,514.5],"Yalova":[213.06,244.86,228.71,197.89,111.14,31.62,42.91,33.72,25.78,27.74,156.63,250.86],"Yozgat":[272.07,289.4,267.31,242.17,128.57,53.88,32.53,27.62,25.67,33.78,352.87,481.86],"Zonguldak":[254.75,287.63,288.68,205.73,145.65,54.23,22.56,27.58,23.68,41.91,150.5,243.51]};
+  const IL_ADLARI = Object.keys(ILLER).sort((a,b)=>a.localeCompare(b,"tr"));
   const DAY = 86400000;
 
   const nf = (n,d=2)=> (n==null||isNaN(n)) ? "—" : n.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -236,15 +244,22 @@
   // ---------- state ----------
   function defaults(){
     return { v:2, readings:[], startOverrides:{}, view:null, okView:null,
-      settings:{ mode:"okuma", limits:DEFAULT_LIMITS.slice(), p1:17.88, p2:26.73 } };
+      settings:{ mode:"okuma", il:null, custom:{}, p1:17.88, p2:26.73 } };
   }
   let S;
   try {
     const raw = JSON.parse(localStorage.getItem(KEY)||"{}");
     S = Object.assign(defaults(), raw); S.settings = Object.assign(defaults().settings, raw.settings||{});
-    if(!raw.v){ S.settings.mode="okuma"; S.v=2; }   // eski sürümden geçiş
+    if(!raw.v && raw.settings){ S.settings.mode="okuma"; }   // eski sürümden geçiş
+    if(raw.settings && !raw.settings.il){ // v1/v2: yalnız İzmir vardı
+      S.settings.il="İzmir";
+      const old=raw.settings.limits; S.settings.custom=S.settings.custom||{};
+      if(Array.isArray(old) && old.some((v,i)=>Math.abs(v-ILLER["İzmir"][i])>0.001)) S.settings.custom["İzmir"]=old;
+    }
+    delete S.settings.limits; S.v=3;
     if(S.settings.mode==="custom") S.settings.mode="okuma";
   } catch(e){ S = defaults(); }
+  const LIM = ()=> (S.settings.custom||{})[S.settings.il] || ILLER[S.settings.il] || ILLER["İzmir"];
   const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
 
   // ---------- dates ----------
@@ -276,11 +291,11 @@
   // ---------- limits (BOTAŞ yöntemi) ----------
   function dailyLimit(t){
     const d=new Date(t), m=d.getMonth(), days=new Date(d.getFullYear(),m+1,0).getDate();
-    return Math.round((S.settings.limits[m]/days)*100)/100;
+    return Math.round((LIM()[m]/days)*100)/100;
   }
   function segLimit(a,b){
     // tam takvim ayıysa doğrudan aylık limit
-    if(a===monthStart(a) && b===nextMonthStart(a)) return S.settings.limits[new Date(a).getMonth()];
+    if(a===monthStart(a) && b===nextMonthStart(a)) return LIM()[new Date(a).getMonth()];
     let sum=0; for(let t=sod(a), e=sod(b); t<e; t=sod(addDays(t,1)+3600000)) sum+=dailyLimit(t);
     return Math.round(sum*100)/100;
   }
@@ -481,18 +496,37 @@
   function fillSettings(){
     const st=S.settings;
     $("mode").value=st.mode; $("p1").value=st.p1; $("p2").value=st.p2;
-    const g=$("limitsGrid"); g.innerHTML="";
-    AYLAR.forEach((a,i)=>{ const d=document.createElement("div"); d.innerHTML=`<label>${a}</label><input type="number" step="0.01" data-lim="${i}" value="${st.limits[i]}">`; g.appendChild(d); });
+    const g=$("limitsGrid"); g.innerHTML=""; const L=LIM();
+    AYLAR.forEach((a,i)=>{ const d=document.createElement("div"); d.innerHTML=`<label>${a}</label><input type="number" step="0.01" data-lim="${i}" value="${L[i]}">`; g.appendChild(d); });
+    document.querySelectorAll(".ilName").forEach(e=>e.textContent=st.il||"İl");
+    $("customTag").style.display = (st.custom||{})[st.il] ? "inline-block" : "none";
+    $("ilSel").value = st.il||"";
   }
   $("saveSettings").addEventListener("click",()=>{
     const st=S.settings;
     st.mode=$("mode").value;
     st.p1=parseFloat($("p1").value)||st.p1; st.p2=parseFloat($("p2").value)||st.p2;
-    document.querySelectorAll("[data-lim]").forEach(inp=>{ const v=parseFloat(inp.value); if(!isNaN(v)&&v>0) st.limits[+inp.dataset.lim]=v; });
+    const base=ILLER[st.il], nl=LIM().slice(); let changed=false;
+    document.querySelectorAll("[data-lim]").forEach(inp=>{ const v=parseFloat(inp.value); if(!isNaN(v)&&v>0) nl[+inp.dataset.lim]=v; });
+    nl.forEach((v,i)=>{ if(Math.abs(v-base[i])>0.001) changed=true; });
+    st.custom=st.custom||{}; if(changed) st.custom[st.il]=nl; else delete st.custom[st.il];
+    fillSettings();
     save(); render(); flash("Ayarlar kaydedildi.","ok");
   });
-  $("resetLimits").addEventListener("click",()=>{ S.settings.limits=DEFAULT_LIMITS.slice(); save(); fillSettings(); render(); });
-  $("wipeAll").addEventListener("click",()=>{ if(confirm("Tüm endeks kayıtları ve ayarlar silinsin mi? Bu geri alınamaz.")){ S=defaults(); S.view=monthKey(Date.now()); save(); fillSettings(); render(); } });
+  $("resetLimits").addEventListener("click",()=>{ if(S.settings.custom) delete S.settings.custom[S.settings.il]; save(); fillSettings(); render(); });
+
+  // ---------- il seçimi ----------
+  const ilOpts = '<option value="" disabled>İl seç…</option>' + IL_ADLARI.map(n=>`<option value="${n}">${n}</option>`).join("");
+  $("ilSel").innerHTML = ilOpts;
+  function setIl(n){ if(!ILLER[n]) return; S.settings.il=n; save(); fillSettings(); render(); }
+  $("ilSel").addEventListener("change",e=>setIl(e.target.value));
+  function askIl(){
+    const ov=document.createElement("div"); ov.className="overlay";
+    ov.innerHTML=`<div class="box"><h3>Hangi ildesin?</h3><div class="note" style="margin-bottom:12px">Uygulama, BOTAŞ'ın senin ilin için belirlediği aylık Kademe-1 limitlerini kullanacak. Sonradan üstteki listeden değiştirebilirsin.</div><select id="ilFirst">${ilOpts}</select><button class="primary" id="ilOk" style="width:100%;margin-top:12px">Başla</button></div>`;
+    document.body.appendChild(ov); const sel=ov.querySelector("#ilFirst"); sel.value="";
+    ov.querySelector("#ilOk").onclick=()=>{ if(!sel.value){ sel.focus(); return; } setIl(sel.value); ov.remove(); };
+  }
+  $("wipeAll").addEventListener("click",()=>{ if(confirm("Tüm endeks kayıtları ve ayarlar silinsin mi? Bu geri alınamaz.")){ const il=S.settings.il; S=defaults(); S.settings.il=il; S.view=monthKey(Date.now()); save(); fillSettings(); render(); } });
 
   // ---------- entry ----------
   function flash(t,cls){ const m=$("entryMsg"); m.textContent=t; m.className="msg "+(cls||""); clearTimeout(flash._t); flash._t=setTimeout(()=>{m.textContent="";},6000); }
@@ -544,11 +578,12 @@
   $("btnImport").onclick=()=>$("fileImport").click();
   $("fileImport").onchange=e=>{
     const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
-    rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(!Array.isArray(d.readings)) throw 0; S=Object.assign(defaults(),d); S.settings=Object.assign(defaults().settings,d.settings||{}); if(S.settings.mode==="custom") S.settings.mode="okuma"; save(); fillSettings(); render(); alert("Yedek geri yüklendi."); }catch(err){ alert("Dosya okunamadı."); } };
+    rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(!Array.isArray(d.readings)) throw 0; const curIl=S.settings.il; S=Object.assign(defaults(),d); S.settings=Object.assign(defaults().settings,d.settings||{}); if(S.settings.mode==="custom") S.settings.mode="okuma"; if(!S.settings.il) S.settings.il=curIl||"İzmir"; S.settings.custom=S.settings.custom||{}; delete S.settings.limits; save(); fillSettings(); render(); alert("Yedek geri yüklendi."); }catch(err){ alert("Dosya okunamadı."); } };
     rd.readAsText(f); e.target.value="";
   };
 
   fillSettings(); render();
+  if(!S.settings.il) askIl();
   setInterval(render, 60000);
 })();
 </script>

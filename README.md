@@ -1,4 +1,4 @@
-# Doğalgaz Kademe Takip · İzmir
+# Doğalgaz Kademe Takip · 81 il
 
 BOTAŞ'ın 4 Nisan 2026'da başlattığı **kademeli doğalgaz tarifesi** için basit, tek dosyalık bir takip uygulaması.
 Sayaçtaki endeksi her gün girersin; uygulama dönem başı endeksini düşer, tüketimini aylık Kademe-1 limitiyle karşılaştırır ve limite ne kadar kaldığını gösterir.
@@ -9,19 +9,23 @@ Sayaçtaki endeksi her gün girersin; uygulama dönem başı endeksini düşer, 
 - **Fatura dönemi modu:** sayaç okumasını işaretlersin, dönemler okumadan okumaya otomatik ilerler
 - İki aya yayılan dönemde her ay payının BOTAŞ yöntemiyle (günlük limit × gün) ayrı ayrı değerlendirilmesi
 - Kümülatif tüketim grafiği
-- İzmir 2026 aylık limitleri hazır gelir; limitler ve birim fiyatlar ayarlardan değiştirilebilir (başka iller için de kullanılabilir)
+- 81 ilin BOTAŞ limitleri hazır gelir: ilini seç, kalanı takip et
 - Veriler yalnızca tarayıcında (localStorage) tutulur; JSON yedekle / geri yükle
 - İnternet, kurulum ya da sunucu gerektirmez
 
 ## Kullanım
-`index.html` dosyasını indirip çift tıkla. Hep aynı tarayıcıyla aç ve ara sıra **Yedekle** düğmesiyle yedek al.
+Telefondan ya da bilgisayardan aç: https://klcumut95-rgb.github.io/dogalgaz-kademe-takip/
 
-## Varsayılan İzmir limitleri (Sm³, BOTAŞ 2026)
-| Oca | Şub | Mar | Nis | May | Haz | Tem | Ağu | Eyl | Eki | Kas | Ara |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 276,68 | 308,75 | 257,97 | 157,90 | 66,10 | 26,81 | 19,09 | 17,71 | 18,92 | 25,11 | 67,97 | 196,23 |
+Ya da `index.html` dosyasını indirip çift tıkla. Hep aynı tarayıcıyla aç ve ara sıra **Yedekle** düğmesiyle yedek al.
 
-Kasım ve aralık değerleri BOTAŞ'ın 30 Ekim 2026 güncellemesinden alınmıştır. Varsayılan birim fiyatlar (17,88 / 26,73 TL/m³, vergiler dahil) basında yer alan yaklaşık değerlerdir.
+## Limitler (81 il)
+81 ilin 12 aylık Kademe-1 limitleri uygulamanın içinde gelir. İlk açılışta ilini seçersin, sonra üstteki listeden istediğin zaman değiştirebilirsin.
+
+Kaynak: BOTAŞ'ın resmi tabloları.
+- Ocak–ekim: [4 Nisan 2026 tablosu](https://www.botas.gov.tr/uploads/dosyaYoneticisi/325499-kfu_limitler.pdf)
+- Kasım–aralık: [30 Ekim 2026 güncellemesi](https://www.botas.gov.tr/uploads/dosyaYoneticisi/188939-aylik-tuketim-limitleri1.pdf)
+
+BOTAŞ bazı ilçelere il merkezinden farklı limit uyguluyor. Böyle bir ilçedeysen ya da BOTAŞ limitleri güncellerse, değerleri Ayarlar'dan değiştirebilirsin. Varsayılan birim fiyatlar (17,88 / 26,73 TL/m³, vergiler dahil) İzmir için basında yer alan yaklaşık değerlerdir; dağıtım bedeli il ile değiştiği için faturandaki fiyatları yazman önerilir.
 
 > Uyarı: Bu uygulama resmi değildir; hesaplar tahminidir. Kesin tutar için dağıtım şirketinin faturasına bakın.
 
