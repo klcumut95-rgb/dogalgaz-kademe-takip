@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doğalgaz Kademe Takip · İzmir</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#fffdf8; --ink:#1f2328; --muted:#6b6f76; --line:#e3ddd0;
+    --flame:#e8590c; --ok:#2b8a3e; --warn:#e67700; --bad:#c92a2a; --blue:#1c7ed6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+  header{display:flex;align-items:center;gap:14px;padding:18px 28px;border-bottom:1px solid var(--line);background:var(--card)}
+  header .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(160deg,#ffa94d,#e8590c);display:grid;place-items:center;color:#fff;font-size:20px}
+  header h1{font-size:19px;margin:0;font-weight:650}
+  header .sub{color:var(--muted);font-size:13px}
+  header .spacer{flex:1}
+  main{max-width:1180px;margin:0 auto;padding:22px 24px 60px;display:grid;grid-template-columns:1.55fr 1fr;gap:20px}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .card h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px;font-weight:600}
+  .period-nav{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .period-nav .lbl{font-size:20px;font-weight:650;flex:1}
+  button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px;cursor:pointer;color:var(--ink)}
+  button:hover{border-color:#c9c0ad}
+  button.primary{background:var(--flame);border-color:var(--flame);color:#fff;font-weight:600}
+  button.primary:hover{background:#d9480f}
+  button.small{padding:3px 9px;font-size:13px}
+  button.ghost{background:transparent}
+  .big{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .big .remain{font-size:52px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  .big .unit{font-size:18px;color:var(--muted);margin-bottom:6px}
+  .status{display:inline-block;padding:5px 11px;border-radius:999px;font-weight:600;font-size:13px;margin-bottom:8px}
+  .s-ok{background:#ebfbee;color:var(--ok)} .s-warn{background:#fff4e6;color:var(--warn)} .s-bad{background:#fff5f5;color:var(--bad)} .s-none{background:#f1f3f5;color:var(--muted)}
+  .bar{height:16px;border-radius:999px;background:#ece6d9;overflow:hidden;margin:16px 0 6px;position:relative}
+  .bar .fill{height:100%;border-radius:999px;transition:width .4s}
+  .bar .proj{position:absolute;top:0;height:100%;border-radius:999px;opacity:.28}
+  .barlbl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+  @media (max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#faf7f0;border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+  .stat .k{font-size:12px;color:var(--muted)}
+  .stat .v{font-size:20px;font-weight:650;margin-top:3px;font-variant-numeric:tabular-nums}
+  .stat .h{font-size:12px;color:var(--muted);margin-top:2px}
+  .full{grid-column:1/-1}
+  form.entry{display:grid;grid-template-columns:1.25fr 1fr auto;gap:10px;align-items:end}
+  label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+  input,select{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid #ffc078;border-color:#ffa94d}
+  .msg{font-size:13px;margin-top:8px;min-height:18px}
+  .msg.err{color:var(--bad)} .msg.ok{color:var(--ok)}
+  table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:12px;color:var(--muted);font-weight:600}
+  tr.inperiod td{background:#fffaf0}
+  .tablewrap{max-height:340px;overflow:auto}
+  .limits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .limits div label{margin-bottom:2px}
+  .limits input{padding:6px 8px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .note{font-size:12.5px;color:var(--muted);line-height:1.5}
+  .startbox{display:flex;gap:10px;align-items:end;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+  .startbox > div{flex:1}
+  svg text{font-family:inherit}
+  details summary{cursor:pointer;font-weight:600;margin-bottom:10px}
+  .bill{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .empty{color:var(--muted);font-size:14px;padding:10px 0}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+  .chk input{width:auto}
+  .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:#e7f5ff;color:#1c7ed6;margin-left:6px}
+  .segs{margin-top:16px}
+  .segs td,.segs th{padding:6px 6px}
+  .ok{color:var(--ok)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🔥</div>
+  <div>
+    <h1>Doğalgaz Kademe Takip</h1>
+    <div class="sub">İzmir · BOTAŞ kademeli tarife · endeks girerek aylık limitten düş</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="ghost" id="btnExport" title="Verileri dosyaya yedekle">⬇ Yedekle</button>
+  <button class="ghost" id="btnImport" title="Yedek dosyasını geri yükle">⬆ Geri yükle</button>
+  <input type="file" id="fileImport" accept=".json" hidden>
+</header>
+
+<main>
+  <!-- Özet -->
+  <section class="card">
+    <div class="period-nav">
+      <button id="prevP" title="Önceki dönem">◀</button>
+      <div class="lbl" id="pLabel">—</div>
+      <button id="todayP" class="small">Güncel</button>
+      <button id="nextP" title="Sonraki dönem">▶</button>
+    </div>
+    <div class="note" id="pSub" style="margin:-6px 0 12px"></div>
+    <span class="status s-none" id="status">Veri yok</span>
+    <div class="big">
+      <div class="remain" id="remain">—</div>
+      <div class="unit" id="remainUnit">m³ kaldı</div>
+    </div>
+    <div class="bar"><div class="proj" id="barProj"></div><div class="fill" id="barFill"></div></div>
+    <div class="barlbl"><span id="usedLbl">Kullanılan: —</span><span id="limitLbl">Limit: —</span></div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Günlük ortalaman</div><div class="v" id="avgD">—</div><div class="h" id="avgDh">&nbsp;</div></div>
+      <div class="stat"><div class="k">Kalan günlere günlük hakkın</div><div class="v" id="allowD">—</div><div class="h" id="allowDh">&nbsp;</div></div>
+      <div class="stat"><div class="k">Ay sonu tahmini</div><div class="v" id="projV">—</div><div class="h" id="projH">&nbsp;</div></div>
+    </div>
+    <div class="bill">
+      <div class="stat"><div class="k">Tahmini fatura (bu gidişle)</div><div class="v" id="billV">—</div><div class="h" id="billH">&nbsp;</div></div>
+      <div class="stat"><div class="k">Limiti aşarsan fark</div><div class="v" id="diffV">—</div><div class="h">Aşınca o ayın tamamı Kademe-2</div></div>
+    </div>
+
+    <div class="segs" id="segsBox"></div>
+
+    <div class="startbox" id="startBoxWrap">
+      <div>
+        <label for="startIdx">Dönem başı endeksi (ay başı sayaç değeri)</label>
+        <input type="number" step="0.001" id="startIdx" placeholder="Boş bırakırsan girdilerinden hesaplanır">
+      </div>
+      <button id="saveStart">Kaydet</button>
+    </div>
+    <div class="note" id="startNote" style="margin-top:6px"></div>
+  </section>
+
+  <!-- Endeks girişi -->
+  <section class="card">
+    <h2>Günlük endeks gir</h2>
+    <form class="entry" id="entryForm">
+      <div>
+        <label for="inDate">Tarih ve saat</label>
+        <input type="datetime-local" id="inDate" required>
+      </div>
+      <div>
+        <label for="inVal">Sayaç endeksi (m³)</label>
+        <input type="number" step="0.001" min="0" id="inVal" placeholder="örn. 12345,678" required>
+      </div>
+      <button class="primary" type="submit">Ekle</button>
+    </form>
+    <label class="chk"><input type="checkbox" id="inOkuma"> Bu, İzmirgaz'ın sayaç okuması (yeni fatura dönemi buradan başlar)</label>
+    <div class="msg" id="entryMsg"></div>
+    <div class="note">Sayaçtaki m³ değerini (virgülden sonraki kırmızı haneler dahil) yaz. Okuma görevlisi geldiğinde faturadaki "son endeks"i okuma tarihiyle gir ve kutuyu işaretle. Sonraki dönem otomatik olarak o endeksten başlar.</div>
+
+    <h2 style="margin-top:20px">Grafik</h2>
+    <div id="chart"></div>
+  </section>
+
+  <!-- Girişler tablosu -->
+  <section class="card full">
+    <h2>Endeks kayıtların</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Tarih</th><th>Endeks</th><th>Önceki girişten fark</th><th>Gün</th><th>Günlük ort.</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="emptyMsg">Henüz endeks girmedin. İlk değeri yukarıdan ekle.</div>
+    </div>
+  </section>
+
+  <!-- Ayarlar -->
+  <section class="card full">
+    <details id="settingsBox">
+      <summary>Ayarlar: dönem tipi, İzmir limitleri, birim fiyatlar</summary>
+      <div class="row">
+        <div>
+          <label for="mode">Takip dönemi</label>
+          <select id="mode">
+            <option value="okuma">Fatura dönemi: sayaç okumalarıma göre (önerilen)</option>
+            <option value="month">Takvim ayı (1'inden ay sonuna)</option>
+          </select>
+        </div>
+        <div></div>
+      </div>
+      <div class="note" style="margin-bottom:14px">Fatura dönemi iki aya yayılırsa BOTAŞ kademeyi her ay için ayrı değerlendiriyor. Her ayın limit payı, o ayın günlük limitinin (aylık limit ÷ ayın gün sayısı, 2 haneye yuvarlanmış) dönemde o aya düşen gün sayısıyla çarpılmasıyla bulunur. Uygulama her ay payını ayrı ayrı gösterir.</div>
+
+      <label>İzmir aylık Kademe-1 limitleri (Sm³) · BOTAŞ</label>
+      <div class="limits" id="limitsGrid"></div>
+      <div class="note" style="margin:8px 0 14px">Varsayılanlar BOTAŞ'ın 2026 İzmir takvimi (kasım ve aralık, 30 Ekim 2026 güncellemesiyle). 2027 için yeni limit açıklanmadıkça aynı takvim kullanılır. BOTAŞ güncellerse buradan değiştir.</div>
+
+      <div class="row">
+        <div><label for="p1">Kademe-1 fatura birim fiyatı (TL/m³, vergiler dahil)</label><input type="number" step="0.01" id="p1"></div>
+        <div><label for="p2">Kademe-2 fatura birim fiyatı (TL/m³, vergiler dahil)</label><input type="number" step="0.01" id="p2"></div>
+      </div>
+      <div class="note">Varsayılan fiyatlar İzmir için basında yer alan yaklaşık değerlerdir (ÖTV, KDV, sistem kullanım bedeli dahil). Faturandaki birim fiyatla güncellersen tahmin daha doğru olur.</div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="primary" id="saveSettings">Ayarları kaydet</button>
+        <button id="resetLimits">Limitleri varsayılana döndür</button>
+        <div style="flex:1"></div>
+        <button id="wipeAll" style="color:var(--bad)">Tüm verileri sil</button>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script>
+(function(){
+  const KEY = "dogalgaz-kademe-izmir-v1";
+  const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  const DEFAULT_LIMITS = [276.68,308.75,257.97,157.90,66.10,26.81,19.09,17.71,18.92,25.11,67.97,196.23];
+  const DAY = 86400000;
+
+  const nf = (n,d=2)=> (n==null||isNaN(n)) ? "—" : n.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
+  const tl = n => (n==null||isNaN(n)) ? "—" : n.toLocaleString("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0});
+  const $ = id => document.getElementById(id);
+
+  // ---------- state ----------
+  function defaults(){
+    return { v:2, readings:[], startOverrides:{}, view:null, okView:null,
+      settings:{ mode:"okuma", limits:DEFAULT_LIMITS.slice(), p1:17.88, p2:26.73 } };
+  }
+  let S;
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY)||"{}");
+    S = Object.assign(defaults(), raw); S.settings = Object.assign(defaults().settings, raw.settings||{});
+    if(!raw.v){ S.settings.mode="okuma"; S.v=2; }   // eski sürümden geçiş
+    if(S.settings.mode==="custom") S.settings.mode="okuma";
+  } catch(e){ S = defaults(); }
+  const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+
+  // ---------- dates ----------
+  const pad = n=> String(n).padStart(2,"0");
+  const sod = t=>{ const d=new Date(t); return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(); };
+  const addDays = (t,n)=>{ const d=new Date(t); return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,d.getHours(),d.getMinutes()).getTime(); };
+  const addMonth = t=>{ const d=new Date(t); const y=d.getFullYear(), m=d.getMonth()+1; const dim=new Date(y,m+1,0).getDate(); return new Date(y,m,Math.min(d.getDate(),dim),d.getHours(),d.getMinutes()).getTime(); };
+  const monthStart = t=>{ const d=new Date(t); return new Date(d.getFullYear(),d.getMonth(),1).getTime(); };
+  const nextMonthStart = t=>{ const d=new Date(t); return new Date(d.getFullYear(),d.getMonth()+1,1).getTime(); };
+  const toLocalInput = t=>{ const d=new Date(t); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const fmtDate = t=> new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"short",year:"numeric"});
+  const fmtShort = t=> new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
+  const fmtDT = t=> new Date(t).toLocaleString("tr-TR",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const monthKey = t=>{ const d=new Date(t); return d.getFullYear()+"-"+pad(d.getMonth()+1); };
+  if(!S.view) S.view = monthKey(Date.now());
+
+  // ---------- readings ----------
+  const sorted = ()=> S.readings.slice().sort((a,b)=>a.t-b.t);
+  const okumalar = ()=> sorted().filter(x=>x.okuma);
+  function indexAt(t){
+    const r=sorted(); if(!r.length) return null;
+    for(let i=0;i<r.length;i++){
+      if(r[i].t===t) return r[i].v;
+      if(r[i].t>t){ if(i===0) return null; const a=r[i-1], b=r[i]; return a.v+(b.v-a.v)*(t-a.t)/(b.t-a.t); }
+    }
+    return null;
+  }
+
+  // ---------- limits (BOTAŞ yöntemi) ----------
+  function dailyLimit(t){
+    const d=new Date(t), m=d.getMonth(), days=new Date(d.getFullYear(),m+1,0).getDate();
+    return Math.round((S.settings.limits[m]/days)*100)/100;
+  }
+  function segLimit(a,b){
+    // tam takvim ayıysa doğrudan aylık limit
+    if(a===monthStart(a) && b===nextMonthStart(a)) return S.settings.limits[new Date(a).getMonth()];
+    let sum=0; for(let t=sod(a), e=sod(b); t<e; t=sod(addDays(t,1)+3600000)) sum+=dailyLimit(t);
+    return Math.round(sum*100)/100;
+  }
+
+  // ---------- periods ----------
+  function activeMode(){ return (S.settings.mode==="okuma" && okumalar().length) ? "okuma" : "month"; }
+  function getPeriod(){
+    if(activeMode()==="okuma"){
+      const ok=okumalar(); let i = S.okView==null ? ok.length-1 : Math.max(0,Math.min(ok.length-1,S.okView));
+      const start=ok[i].t, next=ok[i+1];
+      const end = next ? next.t : addMonth(start);
+      return {key:"o:"+ok[i].id, start, end, startV:ok[i].v, estimatedEnd:!next, idx:i, count:ok.length,
+        label:`${fmtShort(start)} → ${fmtShort(end)} ${new Date(end).getFullYear()}`, kind:"okuma"};
+    }
+    const [y,m]=S.view.split("-").map(Number);
+    const start=new Date(y,m-1,1).getTime(), end=new Date(y,m,1).getTime();
+    return {key:S.view, start, end, label:`${AYLAR[m-1]} ${y}`, kind:"month"};
+  }
+
+  function compute(){
+    const p=getPeriod(), r=sorted(), out={p};
+    // dönem başı endeksi
+    let startIdx=null, startSrc="", startT=p.start;
+    if(p.kind==="okuma"){ startIdx=p.startV; startSrc="okuma"; }
+    else if(S.startOverrides[p.key]!=null){ startIdx=S.startOverrides[p.key]; startSrc="manual"; }
+    else {
+      const i=indexAt(p.start);
+      if(i!=null){ startIdx=i; startSrc = r.some(x=>x.t===p.start) ? "exact" : "interp"; }
+      else { const first=r.find(x=>x.t>=p.start && x.t<p.end); if(first){ startIdx=first.v; startSrc="first"; startT=first.t; } }
+    }
+    out.startIdx=startIdx; out.startSrc=startSrc; out.startT=startT;
+
+    // aylara bölünmüş parçalar
+    const segs=[]; let a=p.start;
+    while(a<p.end){ const b=Math.min(nextMonthStart(a),p.end); segs.push({start:a,end:b,month:new Date(a).getMonth(),year:new Date(a).getFullYear(),limit:segLimit(a,b)}); a=b; }
+    out.segs=segs;
+    out.limit=Math.round(segs.reduce((s,x)=>s+x.limit,0)*100)/100;
+
+    const inP=r.filter(x=>x.t>=p.start && x.t<=p.end); out.inP=inP;
+    if(startIdx==null || !inP.length || (inP.length===1 && inP[0].t===startT && p.kind==="okuma" && false)){ out.noData=true; return out; }
+    const afterEnd=r.some(x=>x.t>=p.end) && !p.estimatedEnd;
+    const last=inP[inP.length-1];
+    const lastT = afterEnd ? p.end : last.t;
+    const lastV = afterEnd ? indexAt(p.end) : last.v;
+    out.complete=afterEnd; out.lastT=lastT;
+    out.used=Math.max(0,lastV-startIdx);
+    out.elapsedDays=Math.max(0,(lastT-startT)/DAY);
+    // son 7 günün ortalaması tahmin için daha gerçekçi; yoksa dönem ortalaması
+    out.avg = out.elapsedDays>0.2 ? out.used/out.elapsedDays : null;
+    const back=r.filter(x=>x.t<=lastT && x.t>=lastT-7*DAY);
+    if(back.length>=2 && (back[back.length-1].t-back[0].t)>1.5*DAY) out.recent=(back[back.length-1].v-back[0].v)/((back[back.length-1].t-back[0].t)/DAY);
+    const rate = out.recent!=null ? out.recent : out.avg;
+    out.rate=rate;
+
+    // parçalar
+    segs.forEach(s=>{
+      const sIdx = s.start===p.start ? startIdx : indexAt(s.start);
+      s.started = lastT>s.start;
+      if(!s.started){ s.used=0; s.proj = rate!=null ? rate*((s.end-s.start)/DAY) : null; s.daysLeft=(s.end-s.start)/DAY; return; }
+      const eT=Math.min(lastT,s.end), eV = eT===lastT ? lastV : indexAt(eT);
+      const base = sIdx!=null ? sIdx : startIdx;
+      s.used=Math.max(0,eV-base);
+      s.done = lastT>=s.end;
+      s.daysLeft = s.done?0:(s.end-lastT)/DAY;
+      s.proj = s.done ? s.used : (rate!=null ? s.used+rate*s.daysLeft : null);
+    });
+    out.active = segs.find(s=>lastT>=s.start && lastT<s.end) || segs[segs.length-1];
+    out.projTotal = segs.every(s=>s.proj!=null) ? segs.reduce((x,s)=>x+s.proj,0) : null;
+    return out;
+  }
+
+  // ---------- render ----------
+  function render(){
+    const c=compute(), p=c.p, st=S.settings;
+    $("pLabel").textContent = p.kind==="okuma" ? "Fatura dönemi: "+p.label : p.label;
+    $("pSub").textContent = p.kind==="okuma"
+      ? (p.estimatedEnd ? `Son okuma: ${fmtDT(p.start)} · endeks ${nf(p.startV,3)}. Bitiş tahmini; bir sonraki okumayı girince netleşir.` : `Okuma ${p.idx+1}/${p.count}: ${fmtDT(p.start)} → ${fmtDT(p.end)} (kapandı)`)
+      : (S.settings.mode==="okuma" ? "Henüz sayaç okuması girilmedi; takvim ayına göre gösteriliyor." : "");
+    if(p.kind==="okuma"){ $("prevP").disabled = p.idx===0; $("nextP").disabled = p.idx===p.count-1; $("todayP").disabled = p.idx===p.count-1; }
+    else { $("prevP").disabled=$("nextP").disabled=$("todayP").disabled=false; }
+    $("startBoxWrap").style.display = p.kind==="okuma" ? "none" : "flex";
+
+    const status=$("status");
+    const A=c.active;
+    if(c.noData || !A){
+      status.className="status s-none"; status.textContent="Bu dönem için endeks yok";
+      $("remain").textContent=nf(c.segs[0].limit); $("remain").style.color=""; $("remainUnit").textContent="m³ limit (henüz tüketim yok)";
+      $("barFill").style.width="0"; $("barProj").style.width="0";
+      $("usedLbl").textContent="Kullanılan: —"; $("limitLbl").textContent="Limit: "+nf(c.segs[0].limit)+" m³";
+      ["avgD","allowD","projV","billV","diffV"].forEach(id=>$(id).textContent="—");
+      ["avgDh","allowDh","projH","billH"].forEach(id=>$(id).innerHTML="&nbsp;");
+      $("segsBox").innerHTML="";
+    } else {
+      const segName = s=> AYLAR[s.month]+(c.segs.length>1?" payı":"");
+      const pct=Math.min(100,A.used/A.limit*100), ppct=A.proj!=null?Math.min(100,A.proj/A.limit*100):0;
+      const anyOver=c.segs.find(s=>s.used>s.limit);
+      let cls, txt, color;
+      if(A.used>A.limit){ cls="s-bad"; txt=`${segName(A)} limiti aşıldı: bu kısım Kademe-2`; color="var(--bad)"; }
+      else if(A.proj!=null && A.proj>A.limit){ cls="s-warn"; txt="Dikkat: bu gidişle limiti aşacaksın"; color="var(--warn)"; }
+      else if(pct>85){ cls="s-warn"; txt="Limite yaklaşıyorsun"; color="var(--warn)"; }
+      else { cls="s-ok"; txt=c.complete?"Dönem Kademe-1'de kapandı":"Kademe-1'desin, yolundasın"; color="var(--ok)"; }
+      if(anyOver && anyOver!==A && cls!=="s-bad"){ txt+=` · ${AYLAR[anyOver.month]} payı aşılmıştı`; }
+      status.className="status "+cls; status.textContent=txt;
+      const rem=A.limit-A.used;
+      if(rem>=0){ $("remain").textContent=nf(rem); $("remainUnit").textContent="m³ kaldı · "+segName(A); $("remain").style.color=""; }
+      else { $("remain").textContent="+"+nf(-rem); $("remainUnit").textContent="m³ aşım · "+segName(A); $("remain").style.color="var(--bad)"; }
+      $("barFill").style.width=pct+"%"; $("barFill").style.background=color;
+      $("barProj").style.width=ppct+"%"; $("barProj").style.background=color;
+      $("usedLbl").textContent=`Kullanılan (${segName(A)}): ${nf(A.used)} m³ (%${nf(A.used/A.limit*100,0)})`;
+      $("limitLbl").textContent=`Limit: ${nf(A.limit)} m³`;
+
+      $("avgD").textContent = c.rate!=null ? nf(c.rate)+" m³" : "—";
+      $("avgDh").textContent = c.recent!=null ? "son 7 gün · dönem ort. "+nf(c.avg) : (c.avg!=null ? nf(c.elapsedDays,1)+" günde" : "En az 2 endeks gerekli");
+      const totDays=(A.end-A.start)/DAY;
+      if(A.done){ $("allowD").textContent="—"; $("allowDh").textContent="Bu ay payı bitti"; }
+      else if(rem<0){ $("allowD").textContent="0 m³"; $("allowDh").textContent="Bu ay payı zaten aşıldı"; }
+      else { $("allowD").textContent = A.daysLeft>0.01 ? nf(rem/A.daysLeft)+" m³/gün" : "—"; $("allowDh").textContent = nf(A.daysLeft,1)+" gün kaldı · limit ort. "+nf(A.limit/totDays)+"/gün"; }
+      $("projV").textContent = A.proj!=null ? nf(A.proj)+" m³" : "—";
+      $("projH").textContent = A.proj!=null ? (A.proj>A.limit ? "Limitin "+nf(A.proj-A.limit)+" m³ üstü" : "Limitin "+nf(A.limit-A.proj)+" m³ altı") : " ";
+
+      // fatura: her ay payı kendi kademesinden
+      let bill=0, m3=0, ok=true;
+      c.segs.forEach(s=>{ const q = s.proj!=null?s.proj:s.used; if(s.proj==null) ok=false; m3+=q; bill += q*(q>s.limit?st.p2:st.p1); });
+      $("billV").textContent=tl(bill);
+      $("billH").textContent=nf(m3)+" m³ · "+(c.segs.some(s=>(s.proj??s.used)>s.limit)?"Kademe-2 içeriyor":"tamamı Kademe-1");
+      $("diffV").textContent="≈ "+tl(A.limit*(st.p2-st.p1));
+
+      // parça tablosu
+      if(c.segs.length>1){
+        let h=`<table><thead><tr><th>Ay payı</th><th>Gün</th><th>Limit</th><th>Kullanılan</th><th>Tahmin</th><th>Durum</th></tr></thead><tbody>`;
+        c.segs.forEach(s=>{
+          const q=s.proj; const st2 = s.used>s.limit ? '<span class="bad">Kademe-2</span>' : (q!=null&&q>s.limit ? '<span class="warn">Riskli</span>' : '<span class="ok">Kademe-1</span>');
+          h+=`<tr${s===A?' class="inperiod"':''}><td>${AYLAR[s.month]} ${s.year} <span class="note">(${fmtShort(s.start)}–${fmtShort(s.end-1)})</span></td><td>${nf((sod(s.end)-sod(s.start))/DAY,0)}</td><td>${nf(s.limit)}</td><td>${s.started?nf(s.used):"—"}</td><td>${q!=null?nf(q):"—"}</td><td>${st2}</td></tr>`;
+        });
+        h+=`</tbody></table><div class="note" style="margin-top:6px">Dönem iki aya yayıldığı için her ay payı kendi limitiyle ayrı değerlendirilir. Toplam limit: ${nf(c.limit)} m³.</div>`;
+        $("segsBox").innerHTML=h;
+      } else $("segsBox").innerHTML="";
+    }
+
+    // start box (yalnız takvim ayı modu)
+    if(p.kind!=="okuma"){
+      $("startIdx").value = S.startOverrides[p.key]!=null ? S.startOverrides[p.key] : "";
+      $("startIdx").placeholder = c.startIdx!=null && c.startSrc!=="manual" ? "Otomatik: "+nf(c.startIdx,3) : "Ay başı sayaç değerini yaz";
+      const notes={manual:"Dönem başı endeksini sen girdin.",exact:"Dönem başı endeksi, dönemin ilk anına ait girişinden alındı.",
+        interp:"Dönem başı endeksi, öncesi ve sonrasındaki girişlerinden orantılı hesaplandı.",
+        first:"⚠ Dönem başından önce giriş yok; dönemdeki ilk girişin başlangıç kabul edildi. Ay başı sayaç değerini biliyorsan yukarıya yaz."};
+      $("startNote").textContent = c.startSrc ? notes[c.startSrc] : "Ay başındaki sayaç değerini yaz ya da ay başında bir endeks gir.";
+    } else $("startNote").textContent="";
+
+    renderTable(p); renderChart(c);
+  }
+
+  function renderTable(p){
+    const r=sorted(), tb=$("tbody"); tb.innerHTML="";
+    $("emptyMsg").style.display=r.length?"none":"block";
+    for(let i=r.length-1;i>=0;i--){
+      const x=r[i], prev=r[i-1];
+      const diff=prev? x.v-prev.v : null, days=prev?(x.t-prev.t)/DAY:null;
+      const tr=document.createElement("tr");
+      if(x.t>=p.start && x.t<=p.end) tr.className="inperiod";
+      tr.innerHTML=`<td>${fmtDT(x.t)}${x.okuma?'<span class="badge">Sayaç okuması</span>':''}</td><td>${nf(x.v,3)}</td><td>${diff!=null?nf(diff)+" m³":"—"}</td><td>${days!=null?nf(days,1):"—"}</td><td>${days>0.05?nf(diff/days)+" m³":"—"}</td><td style="white-space:nowrap"><button class="small" data-ok="${x.id}" title="Sayaç okuması olarak işaretle/kaldır">${x.okuma?"Okumayı kaldır":"Okuma yap"}</button> <button class="small" data-del="${x.id}">Sil</button></td>`;
+      tb.appendChild(tr);
+    }
+  }
+
+  function renderChart(c){
+    const el=$("chart"), p=c.p, W=520, H=250, L=44, R=12, T=12, B=30;
+    const span=p.end-p.start, pts=[];
+    if(!c.noData){
+      const base=c.startIdx;
+      if(c.startSrc!=="first") pts.push([p.start,0]);
+      c.inP.forEach(x=>{ if(x.t<=p.end && x.t>p.start) pts.push([x.t, Math.max(0,x.v-base)]); });
+      if(c.complete) pts.push([p.end,c.used]);
+    }
+    const ymax=Math.max(c.limit, c.projTotal||0, ...pts.map(q=>q[1]))*1.1 || 10;
+    const X=t=>L+(t-p.start)/span*(W-L-R), Y=v=>H-B-v/ymax*(H-T-B);
+    let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Kümülatif tüketim grafiği">`;
+    for(let k=0;k<=4;k++){ const v=ymax/4*k; s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eee6d6"/><text x="${L-6}" y="${Y(v)+4}" font-size="10" fill="#8a8f96" text-anchor="end">${Math.round(v)}</text>`; }
+    // kademe sınırı: her ay payı sonunda kümülatif limit (basamaklı)
+    let cum=0, step=`M${X(p.start)},${Y(0)}`;
+    c.segs.forEach(sg=>{ step+=`L${X(sg.end).toFixed(1)},${Y(cum+sg.limit).toFixed(1)}`; cum+=sg.limit; });
+    s+=`<path d="${step}" fill="none" stroke="#adb5bd" stroke-dasharray="4 4"/>`;
+    s+=`<line x1="${L}" x2="${W-R}" y1="${Y(c.limit)}" y2="${Y(c.limit)}" stroke="#c92a2a" stroke-width="1.5"/><text x="${W-R}" y="${Y(c.limit)-5}" font-size="11" fill="#c92a2a" text-anchor="end">Dönem limiti ${nf(c.limit)}</text>`;
+    c.segs.slice(1).forEach(sg=>{ s+=`<line x1="${X(sg.start)}" x2="${X(sg.start)}" y1="${T}" y2="${H-B}" stroke="#d0c7b4" stroke-dasharray="2 3"/><text x="${X(sg.start)+3}" y="${H-B-4}" font-size="10" fill="#8a8f96">${AYLAR[sg.month]}</text>`; });
+    const now=Date.now(); if(now>p.start && now<p.end) s+=`<line x1="${X(now)}" x2="${X(now)}" y1="${T}" y2="${H-B}" stroke="#ffc078"/><text x="${X(now)+3}" y="${T+10}" font-size="10" fill="#e67700">bugün</text>`;
+    if(pts.length){
+      const d=pts.map((q,i)=>(i?"L":"M")+X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1)).join("");
+      s+=`<path d="${d}" fill="none" stroke="#e8590c" stroke-width="2.5"/>`;
+      pts.forEach(q=> s+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3.2" fill="#e8590c"/>`);
+      if(c.projTotal!=null && !c.complete){ const lq=pts[pts.length-1]; s+=`<line x1="${X(lq[0])}" y1="${Y(lq[1])}" x2="${X(p.end)}" y2="${Y(c.projTotal)}" stroke="#e8590c" stroke-dasharray="3 4" opacity=".7"/>`; }
+    }
+    for(let k=0;k<=5;k++){ const t=p.start+span*k/5; s+=`<text x="${X(t)}" y="${H-10}" font-size="10" fill="#8a8f96" text-anchor="middle">${fmtShort(t)}</text>`; }
+    s+=`</svg><div class="note">Turuncu: gerçek kümülatif tüketim · kesikli turuncu: dönem sonu tahmini · gri kesikli: limiti tam bitirecek tempo</div>`;
+    el.innerHTML=s;
+  }
+
+  // ---------- settings UI ----------
+  function fillSettings(){
+    const st=S.settings;
+    $("mode").value=st.mode; $("p1").value=st.p1; $("p2").value=st.p2;
+    const g=$("limitsGrid"); g.innerHTML="";
+    AYLAR.forEach((a,i)=>{ const d=document.createElement("div"); d.innerHTML=`<label>${a}</label><input type="number" step="0.01" data-lim="${i}" value="${st.limits[i]}">`; g.appendChild(d); });
+  }
+  $("saveSettings").addEventListener("click",()=>{
+    const st=S.settings;
+    st.mode=$("mode").value;
+    st.p1=parseFloat($("p1").value)||st.p1; st.p2=parseFloat($("p2").value)||st.p2;
+    document.querySelectorAll("[data-lim]").forEach(inp=>{ const v=parseFloat(inp.value); if(!isNaN(v)&&v>0) st.limits[+inp.dataset.lim]=v; });
+    save(); render(); flash("Ayarlar kaydedildi.","ok");
+  });
+  $("resetLimits").addEventListener("click",()=>{ S.settings.limits=DEFAULT_LIMITS.slice(); save(); fillSettings(); render(); });
+  $("wipeAll").addEventListener("click",()=>{ if(confirm("Tüm endeks kayıtları ve ayarlar silinsin mi? Bu geri alınamaz.")){ S=defaults(); S.view=monthKey(Date.now()); save(); fillSettings(); render(); } });
+
+  // ---------- entry ----------
+  function flash(t,cls){ const m=$("entryMsg"); m.textContent=t; m.className="msg "+(cls||""); clearTimeout(flash._t); flash._t=setTimeout(()=>{m.textContent="";},6000); }
+  $("inDate").value=toLocalInput(Date.now());
+  $("entryForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const t=new Date($("inDate").value).getTime(); const v=parseFloat(String($("inVal").value).replace(",","."));
+    const isOk=$("inOkuma").checked;
+    if(isNaN(t)||isNaN(v)){ flash("Tarih ve endeksi kontrol et.","err"); return; }
+    const r=sorted(); const before=[...r].reverse().find(x=>x.t<t), after=r.find(x=>x.t>t);
+    if(r.some(x=>x.t===t)){ flash("Bu tarih-saatte zaten bir giriş var.","err"); return; }
+    if(before && v<before.v){ flash(`Endeks, ${fmtDT(before.t)} tarihindeki ${nf(before.v,3)} değerinden küçük olamaz.`,"err"); return; }
+    if(after && v>after.v){ flash(`Endeks, ${fmtDT(after.t)} tarihindeki ${nf(after.v,3)} değerinden büyük olamaz.`,"err"); return; }
+    S.readings.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), t, v, okuma:isOk||undefined});
+    if(isOk){ S.okView=null; }
+    S.view=monthKey(t);
+    save(); render();
+    flash(isOk ? "Sayaç okuması kaydedildi. Yeni fatura dönemi bu endeksten başladı." : (before ? `Eklendi. Önceki girişten bu yana ${nf(v-before.v)} m³ kullanılmış.` : "Eklendi."),"ok");
+    $("inVal").value=""; $("inOkuma").checked=false; $("inDate").value=toLocalInput(Date.now());
+  });
+  $("tbody").addEventListener("click",e=>{
+    const id=e.target.dataset.del, ok=e.target.dataset.ok;
+    if(id && confirm("Bu endeks kaydı silinsin mi?")){ S.readings=S.readings.filter(x=>x.id!==id); S.okView=null; save(); render(); }
+    if(ok){ const x=S.readings.find(y=>y.id===ok); if(x){ x.okuma = x.okuma?undefined:true; S.okView=null; save(); render(); } }
+  });
+  $("saveStart").addEventListener("click",()=>{
+    const p=getPeriod(), raw=$("startIdx").value.trim();
+    if(raw===""){ delete S.startOverrides[p.key]; }
+    else { const v=parseFloat(raw.replace(",",".")); if(isNaN(v)){ alert("Geçerli bir sayı gir."); return; } S.startOverrides[p.key]=v; }
+    save(); render();
+  });
+
+  // ---------- nav ----------
+  function shift(n){
+    const p=getPeriod();
+    if(p.kind==="okuma"){ S.okView=Math.max(0,Math.min(p.count-1,p.idx+n)); if(S.okView===p.count-1) S.okView=null; }
+    else { const [y,m]=S.view.split("-").map(Number); const d=new Date(y,m-1+n,1); S.view=monthKey(d.getTime()); }
+    save(); render();
+  }
+  $("prevP").onclick=()=>shift(-1); $("nextP").onclick=()=>shift(1);
+  $("todayP").onclick=()=>{ S.okView=null; S.view=monthKey(Date.now()); save(); render(); };
+
+  // ---------- backup ----------
+  $("btnExport").onclick=()=>{
+    const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+    a.download="dogalgaz-yedek-"+new Date().toISOString().slice(0,10)+".json"; a.click();
+  };
+  $("btnImport").onclick=()=>$("fileImport").click();
+  $("fileImport").onchange=e=>{
+    const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
+    rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(!Array.isArray(d.readings)) throw 0; S=Object.assign(defaults(),d); S.settings=Object.assign(defaults().settings,d.settings||{}); if(S.settings.mode==="custom") S.settings.mode="okuma"; save(); fillSettings(); render(); alert("Yedek geri yüklendi."); }catch(err){ alert("Dosya okunamadı."); } };
+    rd.readAsText(f); e.target.value="";
+  };
+
+  fillSettings(); render();
+  setInterval(render, 60000);
+})();
+</script>
+</body>
+</html>
