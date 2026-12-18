@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8590c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Doğalgaz">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🔥%3C/text%3E%3C/svg%3E">
 <title>Doğalgaz Kademe Takip · İzmir</title>
 <style>
   :root{
@@ -73,6 +77,27 @@
   .segs{margin-top:16px}
   .segs td,.segs th{padding:6px 6px}
   .ok{color:var(--ok)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+  main > *{min-width:0}
+  .segs,.tablewrap{overflow-x:auto}
+  @media (max-width:600px){
+    header{padding:12px 14px;gap:10px;flex-wrap:wrap}
+    header h1{font-size:17px}
+    header .sub{display:none}
+    header button{padding:6px 10px;font-size:13px}
+    main{padding:12px 10px 40px;gap:12px}
+    .card{padding:14px}
+    .period-nav .lbl{font-size:16px}
+    .big .remain{font-size:42px}
+    .stats,.bill{grid-template-columns:1fr 1fr;gap:8px}
+    .stat .v{font-size:17px}
+    form.entry{grid-template-columns:1fr}
+    form.entry button{grid-column:1/-1;padding:11px}
+    input,select{font-size:16px}
+    .limits{grid-template-columns:repeat(3,1fr)}
+    .row{grid-template-columns:1fr}
+    table{font-size:13px}
+    th,td{padding:6px 5px}
+  }
 </style>
 </head>
 <body>
