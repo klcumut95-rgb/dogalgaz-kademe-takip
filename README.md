@@ -16,6 +16,13 @@ Sayaçtaki endeksi her gün girersin; uygulama dönem başı endeksini düşer, 
 ## Kullanım
 Telefondan ya da bilgisayardan aç: https://klcumut95-rgb.github.io/dogalgaz-kademe-takip/
 
+### Uygulama olarak yükle
+- **Android / Chrome / Edge:** Sayfadaki **📲 Yükle** düğmesine bas (ya da tarayıcı menüsünden *Uygulamayı yükle*).
+- **iPhone / iPad:** Safari'de **Paylaş → Ana Ekrana Ekle**.
+- **Bilgisayar (Chrome / Edge):** Adres çubuğundaki yükle simgesine tıkla.
+
+Yüklendikten sonra kendi simgesiyle açılır ve internet olmadan da çalışır.
+
 Ya da `index.html` dosyasını indirip çift tıkla. Hep aynı tarayıcıyla aç ve ara sıra **Yedekle** düğmesiyle yedek al.
 
 ## Limitler (81 il)

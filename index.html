@@ -6,7 +6,11 @@
 <meta name="theme-color" content="#e8590c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Doğalgaz">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🔥%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Doğalgaz Kademe Takip · 81 il</title>
 <style>
   :root{
@@ -103,6 +107,9 @@
   .overlay .box{background:var(--card);border-radius:16px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
   .overlay h3{margin:0 0 6px;font-size:19px}
   @media (max-width:600px){ .ilsel{order:5;flex:1 1 100%} }
+  .ios-tip{position:fixed;left:12px;right:12px;bottom:14px;z-index:40;background:var(--ink);color:#fff;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,.25);display:flex;gap:12px;align-items:flex-start}
+  .ios-tip button{background:transparent;border:0;color:#fff;font-size:20px;padding:0 4px;line-height:1}
+  @media (display-mode: standalone){ #btnInstall{display:none!important} }
 </style>
 </head>
 <body>
@@ -114,6 +121,7 @@
   </div>
   <select id="ilSel" class="ilsel" title="İlini seç" aria-label="İl"></select>
   <div class="spacer"></div>
+  <button class="primary" id="btnInstall" style="display:none" title="Uygulama olarak yükle">📲 Yükle</button>
   <button class="ghost" id="btnExport" title="Verileri dosyaya yedekle">⬇ Yedekle</button>
   <button class="ghost" id="btnImport" title="Yedek dosyasını geri yükle">⬆ Geri yükle</button>
   <input type="file" id="fileImport" accept=".json" hidden>
@@ -580,6 +588,33 @@
     const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
     rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(!Array.isArray(d.readings)) throw 0; const curIl=S.settings.il; S=Object.assign(defaults(),d); S.settings=Object.assign(defaults().settings,d.settings||{}); if(S.settings.mode==="custom") S.settings.mode="okuma"; if(!S.settings.il) S.settings.il=curIl||"İzmir"; S.settings.custom=S.settings.custom||{}; delete S.settings.limits; save(); fillSettings(); render(); alert("Yedek geri yüklendi."); }catch(err){ alert("Dosya okunamadı."); } };
     rd.readAsText(f); e.target.value="";
+  };
+
+
+  // ---------- uygulama olarak yükleme (PWA) ----------
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+    window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  }
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  let deferred=null;
+  window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferred=e; if(!standalone) $("btnInstall").style.display=""; });
+  window.addEventListener("appinstalled",()=>{ deferred=null; $("btnInstall").style.display="none"; });
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  function iosTip(){
+    if(document.querySelector(".ios-tip")) return;
+    const d=document.createElement("div"); d.className="ios-tip";
+    d.innerHTML='<div><b>Ana ekrana ekle:</b> Safari\'de alttaki <b>Paylaş</b> düğmesine (kare ve yukarı ok) dokun, sonra <b>Ana Ekrana Ekle</b>\'yi seç. Uygulama kendi simgesiyle açılır.</div><button aria-label="Kapat">×</button>';
+    d.querySelector("button").onclick=()=>{ d.remove(); try{localStorage.setItem(KEY+"-iosTip","1")}catch(e){} };
+    document.body.appendChild(d);
+  }
+  if(isIOS && !standalone && location.protocol.startsWith("http")){
+    $("btnInstall").style.display="";
+    try{ if(!localStorage.getItem(KEY+"-iosTip")) setTimeout(iosTip,1500); }catch(e){}
+  }
+  $("btnInstall").onclick=async()=>{
+    if(deferred){ deferred.prompt(); const r=await deferred.userChoice; deferred=null; if(r.outcome==="accepted") $("btnInstall").style.display="none"; }
+    else if(isIOS) iosTip();
+    else alert("Tarayıcının adres çubuğundaki ‘Yükle’ simgesine ya da menüdeki ‘Uygulamayı yükle / Ana ekrana ekle’ seçeneğine tıkla.");
   };
 
   fillSettings(); render();

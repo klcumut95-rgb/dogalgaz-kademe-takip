@@ -1,0 +1,19 @@
+{
+  "name": "Doğalgaz Kademe Takip",
+  "short_name": "Doğalgaz",
+  "description": "BOTAŞ kademeli doğalgaz tarifesi için 81 ilde aylık limit takibi: günlük sayaç endeksini gir, Kademe-1 limitine ne kadar kaldığını gör.",
+  "lang": "tr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f1ea",
+  "theme_color": "#e8590c",
+  "categories": ["utilities", "finance"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
